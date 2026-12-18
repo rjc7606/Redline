@@ -69,6 +69,8 @@ public struct ThemeTokens: Sendable, Equatable {
     public var chipResolvedBg: String = "#E2F7E8", chipResolvedBgAlpha: Double = 1, chipResolvedFg: String = "#1D7A3B"
     /// Destructive tint (system red; brighter in dark).
     public var danger: String = "#FF3B30"
+    /// Text and glyphs on an accent fill: white on the light accent, near-black on the dark one (white there is 2.97:1).
+    public var onAccent: String = "#ffffff"
     /// Popover shadow opacity.
     public var popShadowAlpha: Double = 0.22
 
@@ -76,12 +78,12 @@ public struct ThemeTokens: Sendable, Equatable {
     public static let light: ThemeTokens = {
         var t = ThemeTokens(accent: "#2F6FE4", bg: "#f4f1ea", bg2: "#ece8df", bg3: "#e2ddd2", card: "#fbf9f4",
                             bar: "#f4f1ea", barAlpha: 0.94, pop: "#fbf9f4", popAlpha: 0.97,
-                            ink1: "#2a2622", ink2: "#4a443d", ink3: "#7a736a", ink4: "#968e84", dis: "#cfc9be",
+                            ink1: "#2a2622", ink2: "#4a443d", ink3: "#6a635a", ink4: "#7a7268", dis: "#cfc9be",
                             lineAlpha: 0.10, line2Alpha: 0.22, hovAlpha: 0.05, hov2Alpha: 0.09, overlayBase: "#3c2d1e",
                             canvas: "#d9d4c8", isDark: false)
         t.field = "#eae6dc"
         t.chipOpenBg = "#FBEBD3"; t.chipOpenBgAlpha = 1; t.chipOpenFg = "#9A5A12"
-        t.chipResolvedBg = "#5B9A6B"; t.chipResolvedBgAlpha = 0.16; t.chipResolvedFg = "#5B9A6B"
+        t.chipResolvedBg = "#5B9A6B"; t.chipResolvedBgAlpha = 0.16; t.chipResolvedFg = "#336a43"
         t.danger = "#C4554A"
         t.popShadowAlpha = 0.16
         return t
@@ -95,8 +97,9 @@ public struct ThemeTokens: Sendable, Equatable {
                             canvas: "#151517", isDark: true)
         t.field = "#323236"
         t.chipOpenBg = "#E6AA5A"; t.chipOpenBgAlpha = 0.16; t.chipOpenFg = "#E4B276"
-        t.chipResolvedBg = "#5B9A6B"; t.chipResolvedBgAlpha = 0.16; t.chipResolvedFg = "#5B9A6B"
+        t.chipResolvedBg = "#5B9A6B"; t.chipResolvedBgAlpha = 0.16; t.chipResolvedFg = "#8cc99a"
         t.danger = "#C4554A"
+        t.onAccent = "#1f1f22"
         t.popShadowAlpha = 0.5
         return t
     }()

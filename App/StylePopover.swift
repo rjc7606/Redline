@@ -92,7 +92,7 @@ struct StylePopoverView: View {
                 SliderRow(label: "Eraser size", value: Binding(get: { st.width }, set: { v in set { $0.width = v } }),
                           range: range, step: 1, valueLabel: "\(Int(st.width.rounded())) pt")
                 HStack(spacing: 10) {
-                    Text("Preview").font(fnt(11)).foregroundStyle(theme.ink4)
+                    Text("Preview").font(fnt(11)).foregroundStyle(theme.ink3)
                     Circle().fill(theme.ink3.opacity(0.5)).frame(width: min(60, st.width), height: min(60, st.width))
                 }
                 .padding(.top, 14)

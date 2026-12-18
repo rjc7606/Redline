@@ -714,7 +714,7 @@ enum BadgeDrawer {
 
     /// Draws the bubble centred on `c`. `unit` = page units per screen point; `yUp` for page-space contexts.
     static func draw(_ cg: CGContext, at c: CGPoint, color: UIColor, unit u: CGFloat, yUp: Bool) {
-        let fill = MarkupOverlayView.mix(color, towardWhite: 0.72), stroke = MarkupOverlayView.mix(color, towardWhite: 0.28)
+        let fill = PageChrome.mix(color, towardWhite: PageChrome.badgeFillMix), stroke = PageChrome.mix(color, towardWhite: PageChrome.badgeStrokeMix)
         let k: CGFloat = 20 / 24 * u
         cg.saveGState()
         if yUp { cg.translateBy(x: c.x - 10 * u, y: c.y + 10 * u); cg.scaleBy(x: 1, y: -1) }

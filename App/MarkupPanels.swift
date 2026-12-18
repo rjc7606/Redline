@@ -34,7 +34,7 @@ struct BookmarksPanel: View {
                         Image(systemName: "bookmark.fill").font(fnt(14)).foregroundStyle(theme.accent)
                         Text(b.label).font(fnt(14, .semibold)).foregroundStyle(theme.ink1).lineLimit(1)
                         Spacer(minLength: 0)
-                        Text("p.\(b.index + 1)").font(fnt(11, .semibold)).foregroundStyle(theme.ink4)
+                        Text("p.\(b.index + 1)").font(fnt(11, .semibold)).foregroundStyle(theme.ink3)
                     }
                     .padding(.horizontal, 10)
                     .frame(height: 44)
@@ -46,7 +46,7 @@ struct BookmarksPanel: View {
                     }
                 }
                 if items.isEmpty {
-                    Text("No bookmarks yet.").font(fnt(12.5)).foregroundStyle(theme.ink4).padding(.vertical, 18)
+                    Text("No bookmarks yet.").font(fnt(12.5)).foregroundStyle(theme.ink3).padding(.vertical, 18)
                 }
             }
             .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, 12)
@@ -199,7 +199,7 @@ struct OutlinePanel: View {
                             Text(o.label).font(fnt(o.depth == 0 ? 14 : 13, o.depth == 0 ? .semibold : .medium))
                                 .foregroundStyle(o.depth == 0 ? theme.ink1 : theme.ink2).lineLimit(1)
                             Spacer(minLength: 0)
-                            Text("p.\(o.pageIndex + 1)").font(fnt(11, .semibold)).monospacedDigit().foregroundStyle(theme.ink4)
+                            Text("p.\(o.pageIndex + 1)").font(fnt(11, .semibold)).monospacedDigit().foregroundStyle(theme.ink3)
                         }
                         .padding(.leading, Double(o.depth) * 16)
                         .listRowBackground(Color.clear)
@@ -215,7 +215,7 @@ struct OutlinePanel: View {
                     VStack(spacing: 2) {
                         ForEach(items) { o in row(o) }
                         if items.isEmpty {
-                            Text("No outline yet.").font(fnt(12.5)).foregroundStyle(theme.ink4).padding(.vertical, 18)
+                            Text("No outline yet.").font(fnt(12.5)).foregroundStyle(theme.ink3).padding(.vertical, 18)
                         }
                     }
                     .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, 12)
@@ -267,7 +267,7 @@ struct OutlinePanel: View {
             }
             Spacer(minLength: 4)
             Button { focused = nil; editor.setPage(o.pageIndex) } label: {
-                Text("p.\(o.pageIndex + 1)").font(fnt(11, .semibold)).monospacedDigit().foregroundStyle(theme.ink4)
+                Text("p.\(o.pageIndex + 1)").font(fnt(11, .semibold)).monospacedDigit().foregroundStyle(theme.ink3)
                     .frame(height: 28).padding(.horizontal, 6).contentShape(Rectangle())
             }.buttonStyle(.plain)
         }
@@ -312,7 +312,7 @@ struct FieldInspector: View {
             ScrollView { FieldEditor(editor: editor, field: field) }
                 .frame(maxHeight: 420)
             Text("Tap a placed field with Select to edit it; pick a type in the Forms tab, then tap the page to add one.")
-                .font(fnt(10.5)).foregroundStyle(theme.ink4).lineSpacing(2)
+                .font(fnt(10.5)).foregroundStyle(theme.ink3).lineSpacing(2)
         }
         .padding(12)
         .frame(width: 262)

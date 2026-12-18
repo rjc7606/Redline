@@ -160,7 +160,8 @@ extension ToolStyles {
     #expect(abs(L.attach.y - L.box.center.y) < 0.01)
     var up = s; up.points[1] = StrokePoint(320, 40)          // elbow moved above the box
     let L2 = StrokeGeometry.leader(up)!
-    #expect(abs(L2.attach.y - L2.box.minY) < 0.01 && abs(L2.attach.x - 320) < 0.01)
+    #expect(abs(L2.attach.y - L2.box.minY) < 0.01 && abs(L2.attach.x - L2.box.center.x) < 0.01)   // shelf leaves the middle of the top, square to it
+    #expect(abs(L2.elbow.x - L2.box.center.x) < 0.01 && L2.elbow.y < L2.box.minY)
     #expect(StrokeGeometry.leaderPath(L, width: 2).ops.count >= 6)
     #expect(Hit.strokeTouches(s, point: Point(100, 200), radius: 4))
     #expect(Hit.strokeTouches(s, point: Point(310, 92), radius: 2))

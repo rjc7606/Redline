@@ -48,7 +48,7 @@ struct AnnotationPopup: View {
                 HStack(spacing: 6) {
                     AvatarView(name: c.author, size: 18)
                     Text(c.author).font(fnt(11.5, .semibold)).foregroundStyle(theme.ink2).lineLimit(1)
-                    Text(Formatting.ago(c.time)).font(fnt(10.5)).foregroundStyle(theme.ink4)
+                    Text(Formatting.ago(c.time)).font(fnt(10.5)).foregroundStyle(theme.ink3)
                     Spacer()
                 }
                 TextField("Add a comment…", text: Binding(get: { c.text }, set: { editor.setCommentText(c.id, $0) }), axis: .vertical)
@@ -66,7 +66,7 @@ struct AnnotationPopup: View {
                                     VStack(alignment: .leading, spacing: 1) {
                                         HStack(spacing: 6) {
                                             Text(r.author).font(fnt(11, .bold)).foregroundStyle(theme.ink1)
-                                            Text(Formatting.ago(r.time)).font(fnt(10)).foregroundStyle(theme.ink4)
+                                            Text(Formatting.ago(r.time)).font(fnt(10)).foregroundStyle(theme.ink3)
                                         }
                                         Text(r.text).font(fnt(12)).foregroundStyle(theme.ink2)
                                     }
@@ -85,7 +85,7 @@ struct AnnotationPopup: View {
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.line, lineWidth: 1))
                         .onSubmit { editor.addReply(c.id) }
                     Button { editor.addReply(c.id) } label: {
-                        Text("Reply").font(fnt(12, .bold)).foregroundStyle(.white).padding(.horizontal, 10).frame(height: 30)
+                        Text("Reply").font(fnt(12, .bold)).foregroundStyle(theme.onAccent).padding(.horizontal, 10).frame(height: 30)
                             .background(RoundedRectangle(cornerRadius: 8).fill(theme.accent))
                     }.buttonStyle(.plain)
                 }
@@ -96,7 +96,7 @@ struct AnnotationPopup: View {
                             Text("Properties").font(fnt(12.5, .bold))
                             Image(systemName: "chevron.down").font(fnt(10, .bold)).rotationEffect(.degrees(editor.annotationProps ? 180 : 0))
                         }
-                        .foregroundStyle(editor.annotationProps ? .white : theme.ink2)
+                        .foregroundStyle(editor.annotationProps ? theme.onAccent : theme.ink2)
                         .padding(.horizontal, 12).frame(height: 32)
                         .background(RoundedRectangle(cornerRadius: 8).fill(editor.annotationProps ? theme.accent : theme.bg3))
                     }.buttonStyle(.plain)

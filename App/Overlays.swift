@@ -24,7 +24,7 @@ struct StampGalleryView: View {
                     Button { creating = true; draftText = ""; draftDynamic = false } label: {
                         HStack(spacing: 6) { Image(systemName: "plus").font(fnt(13, .semibold)); Text("Create stamp…").font(fnt(13, .semibold)) }.foregroundStyle(theme.accent)
                     }.buttonStyle(.plain)
-                    Text("Long-press a stamp to add it to your Favorites tab.").font(fnt(11)).foregroundStyle(theme.ink4)
+                    Text("Long-press a stamp to add it to your Favorites tab.").font(fnt(11)).foregroundStyle(theme.ink3)
                 }
             }
         }
@@ -133,7 +133,7 @@ struct FavoritesTrayView: View {
                                         Text(t.label).font(fnt(12, .semibold)).foregroundStyle(theme.ink1).lineLimit(1)
                                         Spacer(minLength: 0)
                                         if count > 0 {
-                                            Text("\(count)").font(fnt(10, .bold)).foregroundStyle(.white).padding(.horizontal, 5).frame(minWidth: 17, minHeight: 17)
+                                            Text("\(count)").font(fnt(10, .bold)).foregroundStyle(theme.onAccent).padding(.horizontal, 5).frame(minWidth: 17, minHeight: 17)
                                                 .background(Capsule().fill(theme.accent))
                                         }
                                     }
@@ -146,7 +146,7 @@ struct FavoritesTrayView: View {
                         }
                     }
                     Text("Tap a tool to add it to this Favorites tab. Long-press a tool in the strip for its presets; use its context menu to reorder or remove.")
-                        .font(fnt(11)).foregroundStyle(theme.ink4)
+                        .font(fnt(11)).foregroundStyle(theme.ink3)
                 }
             }
             .frame(maxHeight: 430)
@@ -216,7 +216,7 @@ struct ExportMenu: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(editor.doc.name).font(fnt(13.5, .bold)).foregroundStyle(theme.ink1).lineLimit(1)
                 Text(Formatting.plural(editor.pageCount, "page") + (editor.type == .markup ? " · " + Formatting.plural(editor.doc.comments.count, "comment") : ""))
-                    .font(fnt(11.5)).foregroundStyle(theme.ink4)
+                    .font(fnt(11.5)).foregroundStyle(theme.ink3)
             }
             .padding(.horizontal, 10).padding(.top, 6).padding(.bottom, 8)
             Rectangle().fill(theme.line).frame(height: 1)
@@ -241,7 +241,7 @@ struct ExportMenu: View {
                         Image(systemName: o.symbol).font(fnt(17, .medium)).foregroundStyle(theme.accent).frame(width: 22)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(o.label).font(fnt(13, .semibold)).foregroundStyle(theme.ink1)
-                            Text(o.desc).font(fnt(11)).foregroundStyle(theme.ink4)
+                            Text(o.desc).font(fnt(11)).foregroundStyle(theme.ink3)
                         }
                         Spacer(minLength: 0)
                     }
@@ -329,7 +329,7 @@ struct OrganizePagesView: View {
                 PrimaryButton(label: "Done", height: 32) { editor.organizeOpen = false }
             }
             .padding(.horizontal, 24).padding(.top, 16).padding(.bottom, 4)
-            Text("Tap a page to select it, tap again to open · drag to reorder").font(fnt(12)).foregroundStyle(theme.ink4).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.bottom, 4)
+            Text("Tap a page to select it, tap again to open · drag to reorder").font(fnt(12)).foregroundStyle(theme.ink3).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.bottom, 4)
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 160, maximum: 160), spacing: 24, alignment: .top)], alignment: .leading, spacing: 24) {
                     ForEach(Array(editor.doc.pages.enumerated()), id: \.element.id) { i, pg in

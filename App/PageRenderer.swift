@@ -103,11 +103,13 @@ enum PageRenderer {
             if let live = input.live { drawStroke(live, in: ctx, dim: false, glow: false, accent: accent) }
         }
 
-        // "Has a comment" badges
+        // "Has a comment" badges: CommentBadge, 20 pt in the annotation's colour, 4 pt above the topmost ink point.
         if !input.commentBadges.isEmpty {
+            let k = 1 / input.zoom
             for s in input.page.strokes where input.commentBadges.contains(s.id) {
-                let b = StrokeGeometry.bounds(of: s)
-                drawCommentBadge(at: CGPoint(x: b.maxX, y: b.minY), scale: 1 / input.zoom, in: ctx, accent: accent)
+                let top = PageChrome.topmostPoint(of: s)
+                let c = CGPoint(x: top.x, y: top.y - (Double(PageChrome.badgeOffset) + Double(PageChrome.badgeSize) / 2) * k)
+                PageChrome.drawBadge(at: c, colorHex: s.color, scale: k, in: ctx)
             }
         }
 
@@ -119,10 +121,19 @@ enum PageRenderer {
         // Selection rings
         if input.showSelection {
             let strokes = input.docType == .drawing ? (input.page.layers.first { $0.id == input.activeLayer } ?? input.page.layers.last)?.strokes ?? [] : input.page.strokes
+            var union: (minX: Double, minY: Double, maxX: Double, maxY: Double)? = nil
             for s in strokes where input.selection.contains(s.id) {
-                let b = StrokeGeometry.bounds(of: s).insetBy(-3)
+                let raw = StrokeGeometry.bounds(of: s)
+                union = union.map { (min($0.minX, raw.minX), min($0.minY, raw.minY), max($0.maxX, raw.maxX), max($0.maxY, raw.maxY)) }
+                    ?? (raw.minX, raw.minY, raw.maxX, raw.maxY)
+                let b = raw.insetBy(-3)
                 let r = CGRect(x: b.x, y: b.y, width: b.w, height: b.h)
-                ctx.stroke(Path(roundedRect: r, cornerRadius: 3), with: .color(accent), style: StrokeStyle(lineWidth: 2 / input.zoom))
+                ctx.stroke(Path(r), with: .color(accent), style: StrokeStyle(lineWidth: 2 / input.zoom))
+            }
+            // Multi-selection: 1 pt dashed accent around the union (SelectionChrome).
+            if input.selection.count > 1, let un = union {
+                let r = CGRect(x: un.minX - 3, y: un.minY - 3, width: un.maxX - un.minX + 6, height: un.maxY - un.minY + 6)
+                ctx.stroke(Path(r), with: .color(accent), style: StrokeStyle(lineWidth: 1 / input.zoom, dash: [4 / input.zoom, 3 / input.zoom]))
             }
         }
         if let l = input.lasso, l.count > 1 {
@@ -146,20 +157,6 @@ enum PageRenderer {
         ctx.fill(lines, with: .color(Color(hex: "#e2e2e6")))
         let t = Text("Loading page…").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color(hex: "#8e8e93"))
         ctx.draw(t, at: CGPoint(x: W / 2, y: H / 2), anchor: .center)
-    }
-
-    /// Small speech-bubble dot marking an annotation that has comment text or replies.
-    static func drawCommentBadge(at c: CGPoint, scale k: Double, in ctx: GraphicsContext, accent: Color) {
-        let r = 9 * k
-        let circle = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
-        ctx.drawLayer { layer in
-            layer.addFilter(.shadow(color: .black.opacity(0.25), radius: 2 * k, y: 1 * k))
-            layer.fill(circle, with: .color(accent))
-        }
-        ctx.stroke(circle, with: .color(.white), lineWidth: 1.5 * k)
-        var dots = Path()
-        for dx in [-0.42, 0.0, 0.42] { dots.addEllipse(in: CGRect(x: c.x + dx * r - 0.15 * r, y: c.y - 0.15 * r, width: 0.3 * r, height: 0.3 * r)) }
-        ctx.fill(dots, with: .color(.white))
     }
 
     // MARK: templates

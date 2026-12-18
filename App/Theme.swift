@@ -23,6 +23,8 @@ struct Theme: Sendable {
     var isDark: Bool { tokens.isDark }
     var accent: Color { Color(hex: tokens.accent) }
     var accentSoft: Color { Color(hex: tokens.accent, alpha: 0.14) }
+    /// Text and glyphs on an accent fill. Never write literal white on `accent`.
+    var onAccent: Color { Color(hex: tokens.onAccent) }
     var bg: Color { Color(hex: tokens.bg) }
     var bg2: Color { Color(hex: tokens.bg2) }
     var bg3: Color { Color(hex: tokens.bg3) }
@@ -50,7 +52,7 @@ struct Theme: Sendable {
         case .open: (Color(hex: tokens.chipOpenBg, alpha: tokens.chipOpenBgAlpha), Color(hex: tokens.chipOpenFg))
         case .accepted: (Color(hex: tokens.chipResolvedBg, alpha: tokens.chipResolvedBgAlpha), Color(hex: tokens.chipResolvedFg))
         case .rejected: (Color(hex: tokens.danger, alpha: 0.14), Color(hex: tokens.danger))
-        case .completed: (hov2, ink4)
+        case .completed: (hov2, ink3)
         }
     }
 

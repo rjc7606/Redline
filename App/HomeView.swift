@@ -74,10 +74,10 @@ struct DocTile<Extra: View>: View {
                     if doc.isFavorite { Image(systemName: "star.fill").font(fnt(10)).foregroundStyle(Color(hex: "#FF9500")) }
                     Text(doc.name).font(fnt(13, .semibold)).foregroundStyle(theme.ink1).lineLimit(1).truncationMode(.middle)
                 }
-                Text(meta).font(fnt(11.5, .medium)).foregroundStyle(theme.ink4).lineLimit(1)
+                Text(meta).font(fnt(11.5, .medium)).foregroundStyle(theme.ink3).lineLimit(1)
                 if showFolder {
                     Text("Redline" + (doc.folderPath.isEmpty ? "" : " › " + doc.folderPath.replacingOccurrences(of: "/", with: " › ")))
-                        .font(fnt(11)).foregroundStyle(theme.ink4).lineLimit(1)
+                        .font(fnt(11)).foregroundStyle(theme.ink3).lineLimit(1)
                 }
             }
         }
@@ -181,7 +181,7 @@ struct NewDocumentSheet: View {
                                     .overlay(RoundedRectangle(cornerRadius: 4).stroke(theme.line2, lineWidth: 1))
                                     .shadow(color: .black.opacity(0.18), radius: 10, y: 6)
                                     .animation(.easeInOut(duration: 0.2), value: draft.landscape)
-                                Text("US Letter · \(draft.landscape ? "Landscape" : "Portrait")").font(fnt(11.5, .semibold)).foregroundStyle(theme.ink4)
+                                Text("US Letter · \(draft.landscape ? "Landscape" : "Portrait")").font(fnt(11.5, .semibold)).foregroundStyle(theme.ink3)
                             }
                             .frame(maxWidth: .infinity)
                             VStack(alignment: .leading, spacing: 14) {

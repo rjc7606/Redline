@@ -23,7 +23,7 @@ struct ToolButton: View {
         let st = tool.hasPresets ? editor.style(for: tool) : nil
         let c = st?.color
         let unreadable = c.map { HexColor.isUnreadable($0, dark: theme.isDark) } ?? false
-        let tint: Color = unreadable ? theme.ink1 : (c.map { Color(hex: $0) } ?? (on ? .white : theme.ink2))
+        let tint: Color = unreadable ? theme.ink1 : (c.map { Color(hex: $0) } ?? (on ? theme.onAccent : theme.ink2))
         let bg: Color = on ? (c != nil ? theme.hov2 : theme.accent) : .clear
         var glyphFill: Color? = nil
         var glyphStroke: Color? = nil
@@ -291,7 +291,7 @@ struct MarkupToolStrip: View {
                     if editor.onFavoritesTab {
                         Button { editor.popover = editor.popover == .tray ? nil : .tray } label: {
                             Image(systemName: "plus").font(fnt(17, .semibold))
-                                .foregroundStyle(editor.popover == .tray ? .white : theme.ink2)
+                                .foregroundStyle(editor.popover == .tray ? theme.onAccent : theme.ink2)
                                 .frame(width: 36, height: 36)
                                 .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(editor.popover == .tray ? theme.accent : theme.hov))
                                 .frame(width: 44, height: 44)

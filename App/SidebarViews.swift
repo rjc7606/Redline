@@ -56,7 +56,7 @@ struct CommentsPanel: View {
                     }
                     if items.isEmpty {
                         Text("No comments yet. Every mark you make becomes a comment with your name and time.")
-                            .font(fnt(12)).foregroundStyle(theme.ink4).multilineTextAlignment(.center).lineSpacing(3)
+                            .font(fnt(12)).foregroundStyle(theme.ink3).multilineTextAlignment(.center).lineSpacing(3)
                             .padding(.vertical, 22).padding(.horizontal, 12)
                     }
                 }
@@ -86,7 +86,7 @@ struct CommentCard: View {
                 Image(systemName: commentSymbol(for: comment.kind)).font(fnt(12)).foregroundStyle(theme.ink3)
                 Text(label).font(fnt(12.5, .semibold)).foregroundStyle(theme.ink1).lineLimit(1)
                 Spacer(minLength: 2)
-                Text("p.\(pageIndex + 1)").font(fnt(10.5)).foregroundStyle(theme.ink4)
+                Text("p.\(pageIndex + 1)").font(fnt(10.5)).foregroundStyle(theme.ink3)
                 Button { editor.deleteComment(comment.id) } label: {
                     Image(systemName: "xmark").font(fnt(10, .bold)).foregroundStyle(theme.ink4).frame(width: 18, height: 18)
                 }.buttonStyle(.plain).opacity(0.5)
@@ -94,7 +94,7 @@ struct CommentCard: View {
             HStack(spacing: 6) {
                 AvatarView(name: comment.author, size: 20)
                 Text(comment.author).font(fnt(11.5, .semibold)).foregroundStyle(theme.ink2).lineLimit(1)
-                Text(Formatting.ago(comment.time)).font(fnt(10.5)).foregroundStyle(theme.ink4)
+                Text(Formatting.ago(comment.time)).font(fnt(10.5)).foregroundStyle(theme.ink3)
                 Spacer(minLength: 2)
                 Menu {
                     ForEach(CommentStatus.allCases, id: \.self) { s in Button(s.rawValue) { editor.setStatus(comment.id, s) } }
@@ -112,7 +112,7 @@ struct CommentCard: View {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
                                 Text(r.author).font(fnt(11, .bold)).foregroundStyle(theme.ink1)
-                                Text(Formatting.ago(r.time)).font(fnt(10)).foregroundStyle(theme.ink4)
+                                Text(Formatting.ago(r.time)).font(fnt(10)).foregroundStyle(theme.ink3)
                             }
                             Text(r.text).font(fnt(12)).foregroundStyle(theme.ink2).lineSpacing(2)
                         }
@@ -127,7 +127,7 @@ struct CommentCard: View {
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.line, lineWidth: 1))
                         .onSubmit { editor.addReply(comment.id) }
                     Button { editor.addReply(comment.id) } label: {
-                        Text("Reply").font(fnt(12, .bold)).foregroundStyle(.white).padding(.horizontal, 10).frame(height: 30)
+                        Text("Reply").font(fnt(12, .bold)).foregroundStyle(theme.onAccent).padding(.horizontal, 10).frame(height: 30)
                             .background(RoundedRectangle(cornerRadius: 8).fill(theme.accent))
                     }.buttonStyle(.plain)
                 }
@@ -163,7 +163,7 @@ struct FormsPanel: View {
                                 Image(systemName: ft.symbol).font(fnt(14, .medium))
                                 Text(ft.label).font(fnt(12, .semibold)).lineLimit(1)
                             }
-                            .foregroundStyle(on ? .white : theme.ink2)
+                            .foregroundStyle(on ? theme.onAccent : theme.ink2)
                             .padding(.horizontal, 8).padding(.vertical, 7)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(RoundedRectangle(cornerRadius: 8).fill(on ? theme.accent : theme.card))
@@ -172,7 +172,7 @@ struct FormsPanel: View {
                         }
                     }
                     Text("Pick a type, then tap the page to place it. Use Select to fill or edit a field.")
-                        .font(fnt(11)).foregroundStyle(theme.ink4).lineSpacing(2)
+                        .font(fnt(11)).foregroundStyle(theme.ink3).lineSpacing(2)
                 }
                 if let fid = editor.selectedField, let f = editor.page.fields.first(where: { $0.id == fid }) {
                     FieldEditor(editor: editor, field: f)
@@ -182,7 +182,7 @@ struct FormsPanel: View {
                         SectionLabel(text: "Fields on this page · tab order")
                         ForEach(editor.page.fields.sorted { $0.tab < $1.tab }) { f in
                             HStack(spacing: 8) {
-                                Text("\(f.tab)").font(fnt(10, .bold)).foregroundStyle(theme.ink4).frame(width: 14)
+                                Text("\(f.tab)").font(fnt(10, .bold)).foregroundStyle(theme.ink3).frame(width: 14)
                                 Image(systemName: f.type.symbol).font(fnt(12)).foregroundStyle(theme.ink3)
                                 Text(f.name).font(fnt(12, .semibold)).foregroundStyle(theme.ink1).lineLimit(1)
                                 Spacer()
@@ -261,7 +261,7 @@ struct FieldEditor: View {
 
     private func labelled<C: View>(_ label: String, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(label).font(fnt(10.5, .bold)).foregroundStyle(theme.ink4)
+            Text(label).font(fnt(10.5, .bold)).foregroundStyle(theme.ink3)
             c()
         }
     }
@@ -283,7 +283,7 @@ struct PagesPanel: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(editor.type == .journal ? BookGeometry.longLabel(for: i) : (pg.label.isEmpty ? "Page \(i + 1)" : pg.label))
                                 .font(fnt(14, .semibold)).foregroundStyle(theme.ink1).lineLimit(1)
-                            Text(meta(pg, i)).font(fnt(12, .medium)).foregroundStyle(theme.ink4).lineLimit(1)
+                            Text(meta(pg, i)).font(fnt(12, .medium)).foregroundStyle(theme.ink3).lineLimit(1)
                         }
                         Spacer(minLength: 0)
                     }
@@ -354,7 +354,7 @@ struct LayersPanel: View {
                     }.buttonStyle(.plain).padding(.top, 4)
                 }
                 Text("Layers veil everything beneath them. Ink on each layer stays full strength; hidden layers lift their veil.")
-                    .font(fnt(12)).foregroundStyle(theme.ink4).lineSpacing(3).padding(.top, 12).padding(.horizontal, 2)
+                    .font(fnt(12)).foregroundStyle(theme.ink3).lineSpacing(3).padding(.top, 12).padding(.horizontal, 2)
             }
             .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, 12)
         }
@@ -391,7 +391,7 @@ struct LayerRow: View {
                 VStack(spacing: 6) {
                     if layer.isTrace {
                         HStack(spacing: 8) {
-                            Text("Veil").font(fnt(10.5, .bold)).foregroundStyle(theme.ink4).frame(width: 28, alignment: .leading)
+                            Text("Veil").font(fnt(10.5, .bold)).foregroundStyle(theme.ink3).frame(width: 28, alignment: .leading)
                             Slider(value: Binding(get: { layer.opacity }, set: { v in editor.editLayer(layer.id, undoable: false) { $0.opacity = v } }), in: 0...1).tint(theme.accent)
                             Text("\(Int((layer.opacity * 100).rounded()))%").font(fnt(11, .bold)).foregroundStyle(theme.ink1).frame(width: 32, alignment: .trailing)
                         }.padding(.leading, 2)
@@ -474,7 +474,7 @@ struct TagsPanel: View {
                                 .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(BookGeometry.longLabel(for: i)).font(fnt(12.5, .bold)).foregroundStyle(theme.ink1)
-                                Text(pg.tags.isEmpty ? "no tags" : pg.tags.joined(separator: ", ")).font(fnt(10.5)).foregroundStyle(theme.ink4).lineLimit(1)
+                                Text(pg.tags.isEmpty ? "no tags" : pg.tags.joined(separator: ", ")).font(fnt(10.5)).foregroundStyle(theme.ink3).lineLimit(1)
                             }
                             Spacer()
                         }
@@ -505,7 +505,7 @@ struct FlowChips: View {
                     Text(name).font(fnt(11.5, .bold))
                     Text("\(count)").font(fnt(11.5, .bold)).opacity(0.6)
                 }
-                .foregroundStyle(on ? .white : theme.ink2)
+                .foregroundStyle(on ? theme.onAccent : theme.ink2)
                 .padding(.horizontal, 9).padding(.vertical, 4)
                 .background(Capsule().fill(on ? theme.accent : theme.card))
                 .onTapGesture { onTap(name) }

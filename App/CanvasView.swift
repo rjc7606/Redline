@@ -91,12 +91,8 @@ struct PageView: View {
                 if pageIndex == editor.pageIndex, editor.selection.count == 1, editor.tool == .select || editor.tool == .lasso,
                    let b = editor.selectionBounds {
                     let hp = editor.viewPoint(fromPage: Point(b.maxX, b.maxY), page: pageIndex)
-                    Circle()
-                        .fill(theme.card)
-                        .overlay(Circle().strokeBorder(theme.accent, lineWidth: 2.5))
-                        .frame(width: 22, height: 22)
-                        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
-                        .position(x: hp.x + 8, y: hp.y + 8)
+                    HandleView(label: "Resize")
+                        .position(x: hp.x + PageChrome.resizeOffset, y: hp.y + PageChrome.resizeOffset)
                         .gesture(
                             DragGesture(minimumDistance: 0, coordinateSpace: .named(space))
                                 .onChanged { v in
@@ -139,7 +135,7 @@ struct InlineTextEditor: View {
                 .focused($focused)
                 .onSubmit { editor.commitTextEdit() }
             Button { editor.commitTextEdit() } label: {
-                Image(systemName: "checkmark").font(.system(size: max(11, 12 * z), weight: .bold)).foregroundStyle(.white)
+                Image(systemName: "checkmark").font(.system(size: max(11, 12 * z), weight: .bold)).foregroundStyle(theme.onAccent)
                     .frame(width: 24, height: 24).background(Circle().fill(theme.accent))
             }.buttonStyle(.plain)
         }
@@ -155,7 +151,6 @@ struct InlineTextEditor: View {
 
 /// Drag handle for a leader's arrow tip (index 0) or elbow (index 1).
 struct LeaderHandle: View {
-    @Environment(\.theme) private var theme
     var editor: WorkspaceModel
     var pageIndex: Int
     var stroke: Stroke
@@ -165,12 +160,7 @@ struct LeaderHandle: View {
 
     var body: some View {
         let vp = editor.viewPoint(fromPage: stroke.points[index].point, page: pageIndex)
-        Circle()
-            .fill(theme.card)
-            .overlay(Circle().strokeBorder(theme.accent, lineWidth: 2.5))
-            .overlay(Image(systemName: index == 0 ? "arrow.up.left" : "arrow.left.and.right").font(fnt(10, .bold)).foregroundStyle(theme.accent))
-            .frame(width: 24, height: 24)
-            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+        HandleView(label: index == 0 ? "Arrow tip" : "Elbow")
             .position(vp)
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .named(space))
@@ -180,7 +170,6 @@ struct LeaderHandle: View {
                     }
                     .onEnded { _ in dragging = false; editor.endHandle() }
             )
-            .accessibilityLabel(index == 0 ? "Arrow tip" : "Elbow")
     }
 }
 

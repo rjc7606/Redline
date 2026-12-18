@@ -65,7 +65,7 @@ struct BarButton: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(fnt(19, .medium))
-                .foregroundStyle(!enabled ? theme.dis : (active ? (filledWhenActive ? .white : theme.accent) : theme.ink2))
+                .foregroundStyle(!enabled ? theme.dis : (active ? (filledWhenActive ? theme.onAccent : theme.accent) : theme.ink2))
                 .frame(width: size, height: size)
                 .background(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -96,7 +96,7 @@ struct PrimaryButton: View {
                 if let s = symbol { Image(systemName: s).font(fnt(14, .semibold)) }
                 Text(label).font(fnt(height >= 36 ? 14 : 13, .semibold)).lineLimit(1)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(theme.onAccent)
             .padding(.horizontal, 14)
             .frame(height: height)
             .background(RoundedRectangle(cornerRadius: height >= 36 ? 10 : 8, style: .continuous).fill(tint ?? theme.accent))
@@ -139,7 +139,7 @@ struct SectionLabel: View {
         Text(text.uppercased())
             .font(titleFnt(11, .semibold))
             .tracking(0.4)
-            .foregroundStyle(theme.ink4)
+            .foregroundStyle(theme.ink3)
     }
 }
 
@@ -191,7 +191,7 @@ struct NavRow: View {
                 .frame(width: 20)
                 Text(label).font(fnt(14, active ? .semibold : .medium)).foregroundStyle(active ? theme.ink1 : theme.ink2).lineLimit(1)
                 Spacer(minLength: 0)
-                if let t = trailing { Text(t).font(fnt(11.5, .medium)).monospacedDigit().foregroundStyle(theme.ink4) }
+                if let t = trailing { Text(t).font(fnt(11.5, .medium)).monospacedDigit().foregroundStyle(theme.ink3) }
             }
             .padding(.leading, 10 + indent)
             .padding(.trailing, 10)

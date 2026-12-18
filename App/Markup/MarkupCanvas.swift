@@ -73,7 +73,7 @@ struct PDFSearchBar: View {
                 .onSubmit { editor.mkSearchStep(1) }
                 .frame(width: 220)
             Text(mk.searchHits.isEmpty ? (mk.searchQuery.isEmpty ? "" : "No matches") : "\(mk.searchIndex + 1) of \(mk.searchHits.count)")
-                .font(fnt(12, .medium)).monospacedDigit().foregroundStyle(theme.ink4).frame(minWidth: 60)
+                .font(fnt(12, .medium)).monospacedDigit().foregroundStyle(theme.ink3).frame(minWidth: 60)
             Button { editor.mkSearchStep(-1) } label: { Image(systemName: "chevron.up").font(fnt(13, .bold)).foregroundStyle(theme.ink2).frame(width: 28, height: 28) }.buttonStyle(.plain).disabled(mk.searchHits.isEmpty)
             Button { editor.mkSearchStep(1) } label: { Image(systemName: "chevron.down").font(fnt(13, .bold)).foregroundStyle(theme.ink2).frame(width: 28, height: 28) }.buttonStyle(.plain).disabled(mk.searchHits.isEmpty)
             Button { editor.mkCloseSearch() } label: { Image(systemName: "xmark").font(fnt(12, .bold)).foregroundStyle(theme.ink3).frame(width: 28, height: 28).background(Circle().fill(theme.hov)) }.buttonStyle(.plain)
@@ -104,7 +104,7 @@ struct CalibrateSheet: View {
                 FieldText(placeholder: "Length", text: $value, height: 40, font: fnt(16)).keyboardType(.decimalPad).focused($focused).frame(width: 140)
                 SegmentControl(options: MeasureUnit.allCases.map { SegmentOption(value: $0, label: $0.label) }, selection: $unit, fontSize: 12.5, vPad: 7)
             }
-            Text("Measurements in this document will use this scale. Draw along a dimension or a scale bar for the best result.").font(fnt(12)).foregroundStyle(theme.ink4)
+            Text("Measurements in this document will use this scale. Draw along a dimension or a scale bar for the best result.").font(fnt(12)).foregroundStyle(theme.ink3)
             HStack {
                 Spacer()
                 SecondaryButton(label: "Cancel") { editor.mk.calibratePending = nil }
@@ -503,6 +503,17 @@ final class MarkupOverlayView: UIView, UIPencilInteractionDelegate, @preconcurre
             dragPage = nil
             guard let (page, p) = pageAndPoint(for: s.location) else { return }
             dragPage = page
+            if editor.mkSelectionLocked, let b = editor.mkSelectionBounds, editor.mk.selected.first?.page === page {
+                // Lock tab tap: unlock the selection (SelectionChrome).
+                let r = overlayRect(b, on: page)
+                let tab = PageChrome.lockTabRect(outlineTopLeft: CGPoint(x: r.minX - 3 * unit, y: r.minY - 3 * unit), u: unit)
+                if tab.insetBy(dx: -8 * unit, dy: -8 * unit).contains(s.location) {
+                    active = nil; dragPage = nil
+                    editor.mkToggleLock()
+                    setNeedsDisplay()
+                    return
+                }
+            }
             if let hit = handleHit(at: s.location, page: page) {
                 switch hit {
                 case .resize: editor.mkBeginResize(at: p)
@@ -606,7 +617,7 @@ final class MarkupOverlayView: UIView, UIPencilInteractionDelegate, @preconcurre
         let replied = editor.mkRepliedParents(on: page)
         for a in page.annotations where a.isPrimary && !a.isWidget && editor.mkHasComment(a, replied: replied) {
             let c = badgeCenter(for: a, on: page)
-            if hypot(loc.x - c.x, loc.y - c.y) <= 16 * unit { return a }
+            if hypot(loc.x - c.x, loc.y - c.y) <= PageChrome.badgeHit * unit { return a }
         }
         return nil
     }
@@ -626,18 +637,18 @@ final class MarkupOverlayView: UIView, UIPencilInteractionDelegate, @preconcurre
             if pts.count >= 3 {
                 let tip = overlayPoint(pts[2], on: page), elbow = overlayPoint(pts[1], on: page)
                 let u = unit
-                if hypot(loc.x - tip.x, loc.y - tip.y) <= 18 * u { return .leader(leader, 0) }
-                if hypot(loc.x - elbow.x, loc.y - elbow.y) <= 18 * u { return .leader(leader, 1) }
+                if hypot(loc.x - tip.x, loc.y - tip.y) <= PageChrome.leaderHit * u { return .leader(leader, 0) }
+                if hypot(loc.x - elbow.x, loc.y - elbow.y) <= PageChrome.leaderHit * u { return .leader(leader, 1) }
             }
         }
         if let b = editor.mkSelectionBounds, !editor.mkMovableSelection.isEmpty {
             let r = overlayRect(b, on: page)
             let u = unit
             let h = CGPoint(x: r.maxX + 8 * u, y: r.maxY + 8 * u)
-            if hypot(loc.x - h.x, loc.y - h.y) <= 18 * u { return .resize }
+            if hypot(loc.x - h.x, loc.y - h.y) <= PageChrome.handleHit * u { return .resize }
             if editor.mkRotatable != nil {
                 let rp = rotateHandlePoint(r)
-                if hypot(loc.x - rp.x, loc.y - rp.y) <= 18 * u { return .rotate }
+                if hypot(loc.x - rp.x, loc.y - rp.y) <= PageChrome.handleHit * u { return .rotate }
             }
         }
         return nil
@@ -648,7 +659,10 @@ final class MarkupOverlayView: UIView, UIPencilInteractionDelegate, @preconcurre
     override func draw(_ rect: CGRect) {
         guard let cg = UIGraphicsGetCurrentContext(), let v = pdfView else { return }
         let mk = editor.mk
-        let accent = UIColor(hex: editor.app.settings.theme == .dark ? "#6C96E0" : "#2F6FE4")
+        let pref = editor.app.settings.theme
+        let tokens: ThemeTokens = pref == .dark || (pref == .system && traitCollection.userInterfaceStyle == .dark) ? .dark : .light
+        let palette = ChromePalette(tokens)
+        let accent = palette.accent
         // z: page units → overlay units (stroke widths at their real displayed size); u: one screen point.
         let z = pageScale(v)
         let u = z / max(0.01, v.scaleFactor)
@@ -856,35 +870,26 @@ final class MarkupOverlayView: UIView, UIPencilInteractionDelegate, @preconcurre
         // Selection
         if let first = mk.selected.first, let page = first.page {
             cg.saveGState()
-            cg.setStrokeColor(accent.cgColor); cg.setLineWidth(2 * u)
-            for a in mk.selected { cg.stroke(overlayRect(a.bounds, on: page).insetBy(dx: -3 * u, dy: -3 * u)) }
+            for a in mk.selected { PageChrome.drawOutline(cg, overlayRect(a.bounds, on: page), palette: palette, u: u) }
+            if mk.selected.count > 1, let b = editor.mkSelectionBounds { PageChrome.drawUnionOutline(cg, overlayRect(b, on: page), palette: palette, u: u) }
             if editor.mkSelectionLocked, let b = editor.mkSelectionBounds {
                 let r = overlayRect(b, on: page)
-                let s = 16 * u
-                let box = CGRect(x: r.minX - 3 * u, y: r.minY - 3 * u - s - 2 * u, width: s + 6 * u, height: s + 2 * u)
-                cg.setFillColor(accent.cgColor)
-                cg.fill(CGRect(x: box.minX, y: box.minY, width: box.width, height: box.height))
-                if let glyph = UIImage(systemName: "lock.fill")?.withTintColor(.white, renderingMode: .alwaysOriginal) {
-                    glyph.draw(in: CGRect(x: box.minX + 3 * u, y: box.minY + 1 * u, width: s, height: s))
-                }
+                PageChrome.drawLockTab(cg, outlineTopLeft: CGPoint(x: r.minX - 3 * u, y: r.minY - 3 * u), palette: palette, u: u)
             }
             if let b = editor.mkSelectionBounds, !editor.mkMovableSelection.isEmpty {
                 let r = overlayRect(b, on: page)
-                drawHandle(cg, at: CGPoint(x: r.maxX + 8 * u, y: r.maxY + 8 * u), accent: accent, u: u)
+                PageChrome.drawHandle(cg, at: CGPoint(x: r.maxX + 8 * u, y: r.maxY + 8 * u), palette: palette, u: u)
                 if editor.mkRotatable != nil {
                     let rp = rotateHandlePoint(r)
                     cg.setStrokeColor(accent.cgColor); cg.setLineWidth(1.5 * u)
                     cg.move(to: CGPoint(x: r.midX, y: r.minY - 3 * u)); cg.addLine(to: CGPoint(x: rp.x, y: rp.y + 11 * u)); cg.strokePath()
-                    drawHandle(cg, at: rp, accent: accent, u: u)
-                    if let glyph = UIImage(systemName: "arrow.clockwise")?.withTintColor(accent, renderingMode: .alwaysOriginal) {
-                        glyph.draw(in: CGRect(x: rp.x - 6 * u, y: rp.y - 6 * u, width: 12 * u, height: 12 * u))
-                    }
+                    PageChrome.drawHandle(cg, at: rp, palette: palette, u: u, glyph: .rotate)
                 }
                 if let box = mk.selected.first(where: { $0.redlineTool == .callout && $0.subtype == "FreeText" }), let leader = editor.mkLeader(for: box, on: page) {
                     let pts = editor.mkLeaderPoints(leader)
                     if pts.count >= 3 {
-                        drawHandle(cg, at: overlayPoint(pts[2], on: page), accent: accent, u: u)
-                        drawHandle(cg, at: overlayPoint(pts[1], on: page), accent: accent, u: u)
+                        PageChrome.drawHandle(cg, at: overlayPoint(pts[2], on: page), palette: palette, u: u)
+                        PageChrome.drawHandle(cg, at: overlayPoint(pts[1], on: page), palette: palette, u: u)
                     }
                 }
             }
@@ -892,7 +897,7 @@ final class MarkupOverlayView: UIView, UIPencilInteractionDelegate, @preconcurre
         }
 
         // Ruler
-        if editor.ruler.on, let page = editor.mk.page(editor.pageIndex) { drawRuler(cg, page: page, accent: accent) }
+        if editor.ruler.on, let page = editor.mk.page(editor.pageIndex) { drawRuler(cg, page: page, palette: palette, z: z, u: u) }
     }
 
     private func visiblePages(_ v: PDFStackView) -> [PDFPage] { v.visiblePages }
@@ -950,88 +955,17 @@ final class MarkupOverlayView: UIView, UIPencilInteractionDelegate, @preconcurre
         cg.addPath(path); cg.strokePath()
     }
 
-    private func drawHandle(_ cg: CGContext, at p: CGPoint, accent: UIColor, u: CGFloat = 1) {
-        let r = CGRect(x: p.x - 11 * u, y: p.y - 11 * u, width: 22 * u, height: 22 * u)
-        cg.setShadow(offset: CGSize(width: 0, height: 1 * u), blur: 3 * u, color: UIColor.black.withAlphaComponent(0.25).cgColor)
-        cg.setFillColor(UIColor.white.cgColor); cg.fillEllipse(in: r)
-        cg.setShadow(offset: .zero, blur: 0, color: nil)
-        cg.setStrokeColor(accent.cgColor); cg.setLineWidth(2.5 * u); cg.strokeEllipse(in: r.insetBy(dx: 1.25 * u, dy: 1.25 * u))
-    }
-
-    /// 20 pt Tabler `bubble-text` in the annotation's colour: fill mixed 72 % toward white, stroke mixed 28 %, 2 pt, soft shadow.
-    private func drawBadge(_ cg: CGContext, at c: CGPoint, color: UIColor, u: CGFloat = 1) {
-        let fill = MarkupOverlayView.mix(color, towardWhite: 0.72), stroke = MarkupOverlayView.mix(color, towardWhite: 0.28)
-        let k: CGFloat = 20 / 24 * u
-        cg.saveGState()
-        cg.translateBy(x: c.x - 10 * u, y: c.y - 10 * u)
-        let body = Glyphs.cgPath(Glyphs.bubble, scale: k)
-        cg.saveGState()
-        cg.setShadow(offset: CGSize(width: 0, height: 1), blur: 2, color: UIColor.black.withAlphaComponent(0.3).cgColor)
-        cg.setFillColor(fill.cgColor); cg.addPath(body); cg.fillPath()
-        cg.restoreGState()
-        cg.setStrokeColor(stroke.cgColor); cg.setLineWidth(2 * k); cg.setLineCap(.round); cg.setLineJoin(.round)
-        cg.addPath(body); cg.strokePath()
-        cg.addPath(Glyphs.cgPath(Glyphs.bubbleLines, scale: k)); cg.strokePath()
-        cg.restoreGState()
-    }
-
-    static func mix(_ c: UIColor, towardWhite t: CGFloat) -> UIColor {
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 1
-        if !c.getRed(&r, green: &g, blue: &b, alpha: &a) { var w: CGFloat = 0; _ = c.getWhite(&w, alpha: &a); r = w; g = w; b = w }
-        return UIColor(red: r + (1 - r) * t, green: g + (1 - g) * t, blue: b + (1 - b) * t, alpha: 1)
-    }
-
-    private func drawRuler(_ cg: CGContext, page: PDFPage, accent: UIColor) {
+    /// The ruler over a PDF page: PageChrome draws it; this maps the page-space ruler into overlay space.
+    private func drawRuler(_ cg: CGContext, page: PDFPage, palette: ChromePalette, z: CGFloat, u: CGFloat) {
         let r = editor.ruler
-        let scale = PDFService.displaySize(page).width / 1000
-        let L = 820 * scale, H = 72 * scale
-        let a = r.angle * .pi / 180
-        let d = CGPoint(x: cos(a), y: -sin(a)), n = CGPoint(x: sin(a), y: cos(a))
         let c = CGPoint(x: r.x, y: r.y)
-        func pt(_ along: CGFloat, _ across: CGFloat) -> CGPoint {
-            overlayPoint(CGPoint(x: c.x + d.x * along + n.x * across, y: c.y + d.y * along + n.y * across), on: page)
-        }
-        let corners = [pt(-L / 2, -H / 2), pt(L / 2, -H / 2), pt(L / 2, H / 2), pt(-L / 2, H / 2)]
-        cg.saveGState()
-        cg.setShadow(offset: CGSize(width: 0, height: 4), blur: 12, color: UIColor.black.withAlphaComponent(0.18).cgColor)
-        cg.setFillColor(UIColor(white: 0.97, alpha: 0.9).cgColor)
-        cg.move(to: corners[0]); for p in corners.dropFirst() { cg.addLine(to: p) }; cg.closePath(); cg.fillPath()
-        cg.restoreGState()
-        let u = unit
-        cg.setStrokeColor(UIColor.black.withAlphaComponent(0.25).cgColor); cg.setLineWidth(1 * u)
-        cg.move(to: corners[0]); for p in corners.dropFirst() { cg.addLine(to: p) }; cg.closePath(); cg.strokePath()
-        // ticks
-        cg.setStrokeColor(UIColor.darkGray.cgColor); cg.setLineWidth(1 * u)
-        let n10 = Int(L / (10 * scale))
-        for i in 0...n10 {
-            let along = -L / 2 + CGFloat(i) * 10 * scale
-            let len = CGFloat(i % 10 == 0 ? 14 : (i % 5 == 0 ? 10 : 6)) * scale
-            cg.move(to: pt(along, -H / 2)); cg.addLine(to: pt(along, -H / 2 + len))
-            cg.move(to: pt(along, H / 2)); cg.addLine(to: pt(along, H / 2 - len))
-        }
-        cg.strokePath()
-        // handles + lock pill
-        let sf = pdfView?.scaleFactor ?? 1
-        drawHandle(cg, at: pt(-L / 2 + 30 / sf, 0), accent: UIColor.darkGray, u: u)
-        drawHandle(cg, at: pt(L / 2 - 30 / sf, 0), accent: UIColor.darkGray, u: u)
+        let a = r.angle * .pi / 180
+        let o = overlayPoint(c, on: page)
+        let d = overlayPoint(CGPoint(x: c.x + cos(a) * 100, y: c.y - sin(a) * 100), on: page)
+        let ang = atan2(d.y - o.y, d.x - o.x)
+        let s = z * PDFService.displaySize(page).width / 1000
         let deg = Int((r.angle > 90 ? 180 - r.angle : r.angle).rounded())
-        let label = "\(deg)°  \(r.lock ? "Locked" : "Lock")" as NSString
-        let font = UIFont.systemFont(ofSize: 13, weight: .bold)
-        let size = label.size(withAttributes: [.font: font])
-        let center = pt(0, 0)
-        // The pill keeps its screen size: draw it in screen units around the ruler centre.
-        cg.saveGState()
-        cg.translateBy(x: center.x, y: center.y); cg.scaleBy(x: u, y: u)
-        let pill = CGRect(x: -size.width / 2 - 12, y: -14, width: size.width + 24, height: 28)
-        cg.setFillColor((r.lock ? accent : UIColor.white).cgColor)
-        cg.addPath(UIBezierPath(roundedRect: pill, cornerRadius: 14).cgPath); cg.fillPath()
-        cg.setLineWidth(1)
-        cg.setStrokeColor((r.lock ? accent : UIColor.black.withAlphaComponent(0.2)).cgColor)
-        cg.addPath(UIBezierPath(roundedRect: pill, cornerRadius: 14).cgPath); cg.strokePath()
-        UIGraphicsPushContext(cg)
-        label.draw(at: CGPoint(x: pill.minX + 12, y: pill.minY + 6), withAttributes: [.font: font, .foregroundColor: r.lock ? UIColor.white : UIColor.darkGray])
-        UIGraphicsPopContext()
-        cg.restoreGState()
+        PageChrome.drawRuler(cg, .init(center: o, angle: ang, scale: s, unit: u, lock: r.lock, degrees: deg, flipLabels: r.angle > 90), palette: palette)
     }
 }
 
@@ -1051,7 +985,7 @@ struct ImagePickSheet: View {
             HStack(spacing: 10) {
                 PhotosPicker(selection: $item, matching: .images) {
                     HStack(spacing: 7) { Image(systemName: "photo.on.rectangle").font(fnt(14, .semibold)); Text("Photo Library").font(fnt(14, .semibold)) }
-                        .foregroundStyle(.white).padding(.horizontal, 14).frame(height: 36)
+                        .foregroundStyle(theme.onAccent).padding(.horizontal, 14).frame(height: 36)
                         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(theme.accent))
                 }
                 SecondaryButton(label: "Files…", symbol: "folder") { filesOn = true }
@@ -1330,7 +1264,7 @@ struct FlattenSheet: View {
             Image(systemName: mode == id ? "largecircle.fill.circle" : "circle").font(fnt(18)).foregroundStyle(mode == id ? theme.accent : theme.ink4)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(fnt(14, .semibold)).foregroundStyle(theme.ink1)
-                Text(sub).font(fnt(12)).foregroundStyle(theme.ink4)
+                Text(sub).font(fnt(12)).foregroundStyle(theme.ink3)
             }
             Spacer()
         }

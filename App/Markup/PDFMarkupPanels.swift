@@ -61,7 +61,7 @@ struct PDFCommentsPanel: View {
                     ForEach(items) { c in PDFCommentRow(editor: editor, item: c) }
                     if items.isEmpty {
                         Text(editor.commentShow == .all && editor.authorFilter == .all && editor.commentQuery.isEmpty ? "No annotations yet. Every mark you make is a PDF annotation with your name and time." : "Nothing matches the current filter.")
-                            .font(fnt(12.5)).foregroundStyle(theme.ink4).multilineTextAlignment(.center).lineSpacing(3)
+                            .font(fnt(12.5)).foregroundStyle(theme.ink3).multilineTextAlignment(.center).lineSpacing(3)
                             .padding(.vertical, 22).padding(.horizontal, 12)
                     }
                 }
@@ -94,7 +94,7 @@ struct PDFCommentRow: View {
                 Spacer(minLength: 2)
                 if !item.replies.isEmpty { Text(Formatting.plural(item.replies.count, "reply", "replies")).font(fnt(11.5, .semibold)).monospacedDigit().foregroundStyle(theme.accent) }
                 if item.status != .open { Circle().fill(theme.chip(for: item.status).fg).frame(width: 6, height: 6).help(item.status.rawValue) }
-                Text("p.\(item.pageIndex + 1)").font(fnt(11, .semibold)).monospacedDigit().foregroundStyle(theme.ink4)
+                Text("p.\(item.pageIndex + 1)").font(fnt(11, .semibold)).monospacedDigit().foregroundStyle(theme.ink3)
             }
             if expanded {
                 if mk.editingComment {
@@ -124,7 +124,7 @@ struct PDFCommentRow: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Text(r.author == app.author ? "You" : r.author).font(fnt(12, .semibold)).foregroundStyle(theme.ink2)
-                            Text(Formatting.ago(r.time)).font(fnt(11)).foregroundStyle(theme.ink4)
+                            Text(Formatting.ago(r.time)).font(fnt(11)).foregroundStyle(theme.ink3)
                         }
                         Text(r.text).font(fnt(12.5, .medium)).foregroundStyle(theme.ink2).fixedSize(horizontal: false, vertical: true)
                     }
@@ -222,7 +222,7 @@ struct PDFAnnotationPopup: View {
                         HStack(spacing: 6) {
                             AvatarView(name: item.author, size: 20)
                             Text(who).font(fnt(12.5, .semibold)).foregroundStyle(theme.ink2).lineLimit(1)
-                            Text(Formatting.ago(item.time)).font(fnt(12.5, .medium)).foregroundStyle(theme.ink4)
+                            Text(Formatting.ago(item.time)).font(fnt(12.5, .medium)).foregroundStyle(theme.ink3)
                             Spacer()
                         }
                         // 3. Comment field (text boxes edit their text inline on the page; the field holds the note)
@@ -239,7 +239,7 @@ struct PDFAnnotationPopup: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         HStack(spacing: 6) {
                                             Text(rp.author == app.author ? "You" : rp.author).font(fnt(12, .semibold)).foregroundStyle(theme.ink2)
-                                            Text(Formatting.ago(rp.time)).font(fnt(11)).foregroundStyle(theme.ink4)
+                                            Text(Formatting.ago(rp.time)).font(fnt(11)).foregroundStyle(theme.ink3)
                                         }
                                         Text(rp.text).font(fnt(12.5, .medium)).foregroundStyle(theme.ink2).fixedSize(horizontal: false, vertical: true)
                                     }
@@ -372,7 +372,7 @@ struct PDFFieldEditor: View {
                             .padding(.horizontal, 12).frame(height: 36).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                     }
-                    if (widget.choices ?? []).isEmpty { Text("No options").font(fnt(13)).foregroundStyle(theme.ink4).padding(12) }
+                    if (widget.choices ?? []).isEmpty { Text("No options").font(fnt(13)).foregroundStyle(theme.ink3).padding(12) }
                 }
                 .frame(width: max(180, r.width))
                 .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(theme.popSolid)
@@ -618,7 +618,7 @@ struct PDFFieldInspector: View {
                 }.tint(theme.accent)
             }
             Button { editor.mkDeleteSelection() } label: { Text("Delete field").font(fnt(12, .bold)).foregroundStyle(theme.danger) }.buttonStyle(.plain)
-            Text("Fields are standard PDF form widgets, fillable in any PDF reader.").font(fnt(10.5)).foregroundStyle(theme.ink4).lineSpacing(2)
+            Text("Fields are standard PDF form widgets, fillable in any PDF reader.").font(fnt(10.5)).foregroundStyle(theme.ink3).lineSpacing(2)
         }
         .padding(12)
         .frame(width: 262)
@@ -628,7 +628,7 @@ struct PDFFieldInspector: View {
     }
 
     private func labelled<C: View>(_ label: String, @ViewBuilder _ c: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 3) { Text(label).font(fnt(10.5, .bold)).foregroundStyle(theme.ink4); c() }
+        VStack(alignment: .leading, spacing: 3) { Text(label).font(fnt(10.5, .bold)).foregroundStyle(theme.ink3); c() }
     }
 }
 

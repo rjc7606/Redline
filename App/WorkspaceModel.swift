@@ -127,8 +127,10 @@ final class WorkspaceModel {
     /// The stamp the Stamps tool places (static or dynamic).
     var stamp: StampDef = ToolCatalog.builtInStamps[0]
     var ruler = RulerState()
-    static let rulerLength = 820.0
-    static let rulerHeight = 72.0
+    /// Ruler body in page units: 820 × 72 of a 1000-unit page width (design system Ruler), so it scales with the page.
+    func rulerScale(page i: Int) -> Double { frameSize(page: i).width / 1000 }
+    func rulerLength(page i: Int) -> Double { Double(PageChrome.rulerLength) * rulerScale(page: i) }
+    func rulerHeight(page i: Int) -> Double { Double(PageChrome.rulerHeight) * rulerScale(page: i) }
     private enum DrawMode { case free, edge(offset: Double, along0: Double), lock }
     private var drawMode: DrawMode = .free
     var flatten: FlattenRequest? = nil
@@ -440,7 +442,7 @@ final class WorkspaceModel {
         let A = rulerAxes()
         let vx = p.x - A.c.x, vy = p.y - A.c.y
         let along = vx * A.d.x + vy * A.d.y, across = vx * A.n.x + vy * A.n.y
-        let halfL = WorkspaceModel.rulerLength / 2, halfH = WorkspaceModel.rulerHeight / 2
+        let halfL = rulerLength(page: pageIndex) / 2, halfH = rulerHeight(page: pageIndex) / 2
         guard abs(along) <= halfL, abs(across) <= halfH else { return nil }
         let handleR = 22 / zoom
         let handleX = halfL - 30 / zoom
@@ -893,10 +895,10 @@ final class WorkspaceModel {
                 let along = vx * A.d.x + vy * A.d.y, across = vx * A.n.x + vy * A.n.y
                 if ruler.lock {
                     drawMode = .lock
-                } else if abs(along) <= WorkspaceModel.rulerLength / 2,
-                          abs(across) >= WorkspaceModel.rulerHeight / 2 - 2, abs(across) <= WorkspaceModel.rulerHeight / 2 + 40 {
+                } else if abs(along) <= rulerLength(page: i) / 2,
+                          abs(across) >= rulerHeight(page: i) / 2 - 2, abs(across) <= rulerHeight(page: i) / 2 + 40 {
                     let sw = style(for: tool).width
-                    drawMode = .edge(offset: (across < 0 ? -1 : 1) * (WorkspaceModel.rulerHeight / 2 + sw / 2 + 1), along0: along)
+                    drawMode = .edge(offset: (across < 0 ? -1 : 1) * (rulerHeight(page: i) / 2 + sw / 2 + 1), along0: along)
                 }
             }
         case .eraser:
@@ -927,7 +929,7 @@ final class WorkspaceModel {
                     st.points.append(pt)
                 case .edge(let offset, let along0):
                     let A = rulerAxes()
-                    let half = WorkspaceModel.rulerLength / 2
+                    let half = rulerLength(page: i) / 2
                     let along = max(-half, min(half, (p.x - A.c.x) * A.d.x + (p.y - A.c.y) * A.d.y))
                     func at(_ q: Double) -> StrokePoint {
                         StrokePoint(A.c.x + A.d.x * q + A.n.x * offset, A.c.y + A.d.y * q + A.n.y * offset, pt.p)

@@ -209,18 +209,26 @@ public enum StrokeGeometry {
     }
 
     /// Leader geometry: points[0] = arrow tip, points[1] = elbow, points[2] = text anchor.
-    /// The shelf leaves the box side that faces the elbow, sliding along it.
+    /// The shelf leaves the middle of the box side nearest the elbow, square to it: the stored elbow is held on
+    /// that side's outward normal (design system CalloutLeader), so dragging it only slides the shelf in and out.
     public static func leader(_ s: Stroke) -> Leader? {
         guard s.tool == .callout, s.points.count >= 3 else { return nil }
-        let tip = s.points[0].point, elbow = s.points[1].point, anchor = s.points[2].point
+        let tip = s.points[0].point, anchor = s.points[2].point
         let box = textRect(anchor: anchor, text: s.text?.isEmpty == false ? s.text! : "Text", width: s.width)
-        let attach: Point
-        if elbow.x < box.minX { attach = Point(box.minX, min(box.maxY, max(box.minY, elbow.y))) }
-        else if elbow.x > box.maxX { attach = Point(box.maxX, min(box.maxY, max(box.minY, elbow.y))) }
-        else if elbow.y < box.minY { attach = Point(min(box.maxX, max(box.minX, elbow.x)), box.minY) }
-        else if elbow.y > box.maxY { attach = Point(min(box.maxX, max(box.minX, elbow.x)), box.maxY) }
-        else { attach = Point(box.minX, box.center.y) }
-        return Leader(tip: tip, elbow: elbow, attach: attach, box: box, anchor: anchor)
+        let shelf = leaderShelf(box: box, elbow: s.points[1].point)
+        return Leader(tip: tip, elbow: shelf.elbow, attach: shelf.attach, box: box, anchor: anchor)
+    }
+
+    /// The shelf for an elbow near `box`: the side nearest the elbow, its middle as the attach point, and the elbow
+    /// projected onto that side's outward normal, at least 10 out.
+    public static func leaderShelf(box: Rect, elbow e: Point) -> (attach: Point, elbow: Point) {
+        let dl = box.minX - e.x, dr = e.x - box.maxX, dt = box.minY - e.y, db = e.y - box.maxY
+        let m = max(dl, dr, dt, db)
+        let d = max(10, m)
+        if m == dl { return (Point(box.minX, box.center.y), Point(box.minX - d, box.center.y)) }
+        if m == dr { return (Point(box.maxX, box.center.y), Point(box.maxX + d, box.center.y)) }
+        if m == dt { return (Point(box.center.x, box.minY), Point(box.center.x, box.minY - d)) }
+        return (Point(box.center.x, box.maxY), Point(box.center.x, box.maxY + d))
     }
 
     /// Default elbow for a new leader: a horizontal shelf on the box side facing the tip.
@@ -234,7 +242,7 @@ public enum StrokeGeometry {
     public static func leaderPath(_ L: Leader, width w: Double) -> PathData {
         var path = PathData()
         path.move(to: L.attach); path.line(to: L.elbow); path.line(to: L.tip)
-        arrowHead(&path, from: L.elbow, to: L.tip, size: max(12, w * 4))
+        arrowHead(&path, from: L.elbow, to: L.tip, size: max(10, w * 4))
         return path
     }
 

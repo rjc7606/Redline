@@ -112,7 +112,7 @@ struct HomeBrowser: View {
                         Circle().fill(type.tint).frame(width: 8, height: 8)
                         Text(type.shelfLabel).font(fnt(14, active ? .semibold : .medium)).foregroundStyle(active ? theme.ink1 : theme.ink2).lineLimit(1)
                         Spacer(minLength: 0)
-                        if let c = count(app.store.documents(on: type).count) { Text(c).font(fnt(11.5, .medium)).monospacedDigit().foregroundStyle(theme.ink4) }
+                        if let c = count(app.store.documents(on: type).count) { Text(c).font(fnt(11.5, .medium)).monospacedDigit().foregroundStyle(theme.ink3) }
                     }
                     .padding(.leading, 10).frame(height: 36).contentShape(Rectangle())
                 }.buttonStyle(.plain)
@@ -127,7 +127,7 @@ struct HomeBrowser: View {
                     if type == .journal { NavRow(label: d.name, indent: 16, swatch: Color(hex: d.coverHex)) { app.openDocument(d.id) } }
                     else { NavRow(label: d.name, symbol: "square.stack", indent: 16) { app.openDocument(d.id) } }
                 }
-                if docs.isEmpty { Text("No \(type.singular)s yet").font(fnt(12.5)).foregroundStyle(theme.ink4).padding(.leading, 36).frame(height: 30) }
+                if docs.isEmpty { Text("No \(type.singular)s yet").font(fnt(12.5)).foregroundStyle(theme.ink3).padding(.leading, 36).frame(height: 30) }
             }
         }
     }
@@ -281,7 +281,7 @@ struct HomeBrowser: View {
                     ForEach(docs.prefix(8)) { d in DocTile(doc: d) { libraryMenu(d) } }
                     if docs.isEmpty {
                         Button { app.settings.shelf = type; app.newDraft = NewDocumentDraft(type: type) } label: {
-                            Text(q.isEmpty ? "No \(type.singular)s yet" : "No matches").font(fnt(12, .semibold)).foregroundStyle(theme.ink4)
+                            Text(q.isEmpty ? "No \(type.singular)s yet" : "No matches").font(fnt(12, .semibold)).foregroundStyle(theme.ink3)
                                 .frame(width: 132, height: 100)
                                 .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(theme.line2, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])))
                                 .contentShape(Rectangle())
@@ -335,7 +335,7 @@ struct FolderTile: View {
                 .frame(width: Metrics.docTile, height: 96)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(RedlineStore.name(of: path)).font(fnt(13, .semibold)).foregroundStyle(theme.ink1).lineLimit(1)
-                    Text(Formatting.plural(count, "file")).font(fnt(11.5, .medium)).foregroundStyle(theme.ink4)
+                    Text(Formatting.plural(count, "file")).font(fnt(11.5, .medium)).foregroundStyle(theme.ink3)
                 }
             }
             .frame(width: Metrics.docTile, alignment: .leading)
